@@ -1,32 +1,39 @@
 package com.app.ecom_application;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class UserService {
-    private List<User> usersList = new ArrayList<>();
-    private Long nextId = 1L;
     
-    public ResponseEntity<List<User>> getAllUsers() {
-        return new ResponseEntity<>(usersList, HttpStatus.OK);
+    private final UserRepo userRepo;
+
+    //private List<User> usersList = new ArrayList<>();
+    //private Long nextId = 1L;
+    
+    public List<User>getAllUsers() {
+        return userRepo.findAll();
     }
 
-    public List<User> addUser(User user) {
-        user.setId(nextId++);
-        usersList.add(user);
-        return usersList;
+    public void addUser(User user) {
+        userRepo.save(user);    
     }
-    public User getUserById(Long id){
-        for(User user: usersList){
-            if(user.getId().equals(id)){
-                return user;
-            }
+    public Optional<User> getUserById(Long id){
+        return userRepo.findById(id);
         }
-        return null;
+    public String updateUser(Long id,User user){
+        return userRepo.findById(id)
+                .map(existingUser->{
+                    existingUser.setFirstName(user.getFirstName());
+                    existingUser.setLastName(user.getLastName());
+                    userRepo.save(existingUser);
+                    return "User updated successfully";
+                })
+                .orElse("User not found");
     }
 }
